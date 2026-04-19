@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FinanceMe | Centric Tracker</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://jsdelivr.net"></script>
+</head>
+<body class="light">
+
+    <div id="authOverlay" class="auth-overlay">
+        <div class="auth-box">
+            <h2 id="authTitle">Login to FinanceMe</h2>
+            <div class="auth-inputs">
+                <input type="email" id="authEmail" placeholder="Email Address">
+                <input type="password" id="authPass" placeholder="Password">
+            </div>
+            <button id="authBtn" class="btn-main">Proceed</button>
+            <p id="toggleAuth">New user? <span>Create Account</span></p>
+        </div>
+    </div>
+
+    <div class="app-container">
+        <header class="app-header">
+            <div class="brand">
+                <h1>Finance<span>Me</span></h1>
+                <div class="header-btns">
+                    <button id="themeToggle">🌙</button>
+                    <button id="logoutBtn">🚪</button>
+                </div>
+            </div>
+            <div class="balance-card">
+                <span class="label">Total Balance</span>
+                <h2 id="totalBalance">₹0.00</h2>
+                <div class="sub-stats">
+                    <span id="entryCount">0 Transactions</span>
+                </div>
+            </div>
+        </header>
+
+        <section class="form-section">
+            <form id="expenseForm">
+                <div class="input-row">
+                    <input type="text" id="title" placeholder="Item Name" required>
+                    <input type="text" id="amount" placeholder="₹ Amount" required>
+                </div>
+                <div class="input-row">
+                    <select id="category">
+                        <option value="Food">Food 🍔</option>
+                        <option value="Travel">Travel 🚌</option>
+                        <option value="Bills">Bills 💡</option>
+                        <option value="Other">Other 💵</option>
+                    </select>
+                    <input type="text" id="date" placeholder="DD-MM-YYYY" maxlength="10" 
+       oninput="this.value = this.value.replace(/\D/g, '').replace(/(\d{2})(\d)/, '$1-$2').replace(/(\d{2})-(\d{2})(\d)/, '$1-$2-$3')" 
+       required>
+
+
+                </div>
+                <button type="submit" class="btn-main">Add Transaction</button>
+            </form>
+        </section>
+
+        <div class="chart-container"><canvas id="myChart"></canvas></div>
+
+        <section class="history-section">
+            <div class="section-header">
+                <h3>History</h3>
+                <button id="exportCSV">Export CSV</button>
+            </div>
+            <div id="historyList" class="history-list"></div>
+        </section>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
