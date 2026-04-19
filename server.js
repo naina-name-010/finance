@@ -5,17 +5,19 @@ const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const app = express();
 
-const JWT_SECRET = "finance_secret_123";
+const JWT_SECRET = process.env.JWT_SECRET || "finance_secret_123";
 
 app.use(express.json());
-app.use(express.static(path.join(__dirname, "public")));
 
-mongoose.connect("mongodb://project997700_db_user:finance_pswd100@ac-uhyh1oy-shard-00-00.4zqrbs8.mongodb.net:27017,ac-uhyh1oy-shard-00-01.4zqrbs8.mongodb.net:27017,ac-uhyh1oy-shard-00-02.4zqrbs8.mongodb.net:27017/?ssl=true&replicaSet=atlas-4xdunk-shard-0&authSource=admin&appName=Cluster0")
+// IS LINE KO DHYAN SE DEKHO: Agar index.html bahar hai toh ye line sahi hai
+app.use(express.static(__dirname)); 
+
+// MongoDB Connection (Render ke Environment Variable se connect hoga)
+const mongoURI = process.env.MONGO_URI || "mongodb+srv://project997700_db_user:finance_pswd100@cluster0.4zqrbs8.mongodb.net/financeDB?retryWrites=true&w=majority";
+
+mongoose.connect(mongoURI)
   .then(() => console.log("Mubarak ho! Atlas Connect ho gaya ✅"))
-  .catch(err => console.log("Abhi bhi Error hai: ", err));
-
-
-
+  .catch(err => console.log("Connection Error: ", err));
 
 const userSchema = new mongoose.Schema({
     email: { type: String, unique: true, required: true },
@@ -61,11 +63,13 @@ app.get("/expenses", async (req, res) => {
 });
 
 app.post("/add-expense", async (req, res) => {
-    const token = req.headers.authorization;
-    const decoded = jwt.verify(token, JWT_SECRET);
-    const newExp = new Expense({ ...req.body, userId: decoded.userId });
-    await newExp.save();
-    res.json(newExp);
+    try {
+        const token = req.headers.authorization;
+        const decoded = jwt.verify(token, JWT_SECRET);
+        const newExp = new Expense({ ...req.body, userId: decoded.userId });
+        await newExp.save();
+        res.json(newExp);
+    } catch (err) { res.status(401).send("Error adding expense"); }
 });
 
 app.delete("/delete-expense/:id", async (req, res) => {
@@ -73,6 +77,6 @@ app.delete("/delete-expense/:id", async (req, res) => {
     res.json({ message: "Deleted" });
 });
 
+// Port for Render
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, '0.0.0.0', () => console.log(`Server running on port ${PORT} 🚀`));
-
